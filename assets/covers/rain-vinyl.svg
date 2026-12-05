@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4e3d42"/>
+      <stop offset="46%" stop-color="#155e63"/>
+      <stop offset="100%" stop-color="#0b3b3c"/>
+    </linearGradient>
+    <radialGradient id="cyanGlow" cx="72%" cy="68%" r="62%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#0f766e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="warmGlow" cx="28%" cy="28%" r="55%">
+      <stop offset="0%" stop-color="#a76d60" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#2d2427" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <rect width="800" height="800" fill="url(#cyanGlow)"/>
+  <rect width="800" height="800" fill="url(#warmGlow)"/>
+  <circle cx="400" cy="400" r="290" fill="none" stroke="#99f6e4" stroke-opacity="0.28" stroke-width="2.2"/>
+  <circle cx="400" cy="400" r="215" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5"/>
+  <circle cx="400" cy="400" r="145" fill="none" stroke="#5eead4" stroke-opacity="0.32" stroke-width="1.2"/>
+  <path d="M 160 520 Q 280 450 400 510 T 640 490" fill="none" stroke="#5eead4" stroke-opacity="0.45" stroke-width="3"/>
+  <text x="400" y="670" text-anchor="middle" fill="#f0fdfa" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="30" font-weight="600" letter-spacing="4">MƯA TRÊN ĐĨA THAN</text>
+  <text x="400" y="715" text-anchor="middle" fill="#5eead4" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="18" letter-spacing="5">SAIGON LO-FI COLLECTIVE</text>
+</svg>

@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#132c30" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VINYL" />
+  <title>VINYL – Music Experience | Máy Phát Đĩa Than YouTube Music</title>
+
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png" />
+
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/turntable.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body data-bg-mode="blurred" data-motion="on">
+  <!-- Dreamy Dynamic Album Background -->
+  <div class="dynamic-bg-stage" aria-hidden="true">
+    <div id="bgLayerA" class="bg-layer is-active"></div>
+    <div id="bgLayerB" class="bg-layer"></div>
+    <div class="bg-gradient-mesh"></div>
+    <div class="ambient-halo"></div>
+    <div class="bg-vignette"></div>
+  </div>
+
+  <!-- Floating Controls in Vinyl Focus Mode (Auto-hides after 5s idle) -->
+  <div id="focusFloatingBar" class="focus-floating-bar">
+    <button id="exitFocusBtn" class="corner-square-btn is-active" type="button" title="Thoát chế độ toàn màn hình (Esc)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"></path>
+      </svg>
+    </button>
+    <button id="focusWakeBtn" class="mini-btn" type="button" title="Giữ màn hình luôn sáng">
+      <span id="focusWakeLabel">Giữ sáng: Tắt</span>
+    </button>
+  </div>
+
+  <!-- Main Application Shell -->
+  <div class="app-shell">
+    <!-- Top Floating Corner Controls + Prominent YouTube Music Login Pill -->
+    <header class="top-bar">
+      <div class="top-left-corners">
+        <button id="enterFocusBtn" class="corner-square-btn" type="button" title="Chế độ Thưởng thức toàn màn hình (Phím F)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+          </svg>
+        </button>
+
+        <button id="collapsePanelBtn" class="corner-square-btn" type="button" title="Ẩn / Hiện khung danh sách bên cạnh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <div id="sourceStatusPill" class="source-status-pill" title="Nguồn phát âm thanh thực tế">
+        <span class="status-dot"></span>
+        <span id="sourceStatusText">Kéo cần kim vào đĩa để phát • Nhấc ra để tạm dừng</span>
+      </div>
+
+      <div class="top-right-corners">
+        <!-- Prominent 1-Click YouTube Music Account Button -->
+        <button id="ytAccountHeaderBtn" class="yt-account-pill-btn" type="button" title="Đăng nhập tài khoản Google để nghe trực tiếp thư viện YouTube Music của bạn">
+          <img id="ytAccountAvatar" class="yt-account-avatar" src="" alt="" />
+          <span class="yt-music-circle-icon">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z"></path>
+            </svg>
+          </span>
+          <span id="ytAccountBtnLabel">Đăng nhập YouTube Music</span>
+        </button>
+
+        <button id="openSettingsBtn" class="top-ghost-btn" type="button" title="Tùy chỉnh chủ đề máy phát, hình nền động & kết nối">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <polygon points="12 2 20.66 7 20.66 17 12 22 3.34 17 3.34 7 12 2"></polygon>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </button>
+
+        <button id="topWakeQuickBtn" class="top-ghost-btn" type="button" title="Bật / Tắt giữ màn hình luôn sáng">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="9 12 11 14 15 10"></polyline>
+          </svg>
+        </button>
+
+        <div class="window-mood-dots" aria-label="Đổi nhanh phong cách đĩa than">
+          <button type="button" class="mood-dot amber" data-quick-theme="classic-wood" title="Chủ đề Gỗ cổ điển"></button>
+          <button type="button" class="mood-dot green" data-quick-theme="floating-minimal" title="Chủ đề Không viền (Chuẩn ảnh mẫu)"></button>
+          <button type="button" class="mood-dot coral" data-quick-theme="midnight-black" title="Chủ đề Đen huyền"></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Center Split Stage -->
+    <main class="workspace-grid">
+      <!-- LEFT AREA: Floating Vinyl Disc + Top-Pivot Curved White Tonearm -->
+      <section class="player-stage-column" aria-label="Máy phát đĩa than tương tác">
+        <div class="turntable-viewport">
+          <div id="turntableDeck" class="turntable-deck" data-theme="floating-minimal" data-material="wood">
+            <div class="deck-corner-screw tl"></div>
+            <div class="deck-corner-screw tr"></div>
+            <div class="deck-corner-screw bl"></div>
+            <div class="deck-corner-screw br"></div>
+
+            <svg class="internal-belt-mechanism" viewBox="0 0 760 680" aria-hidden="true">
+              <circle cx="130" cy="135" r="28" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="3" />
+              <circle cx="130" cy="135" r="8" fill="rgba(255,255,255,0.42)" />
+              <line x1="150" y1="115" x2="310" y2="210" stroke="rgba(255,255,255,0.2)" stroke-width="2" />
+              <line x1="112" y1="155" x2="225" y2="415" stroke="rgba(255,255,255,0.2)" stroke-width="2" />
+            </svg>
+
+            <div class="platter-well">
+              <div class="platter-strobe-rim"></div>
+              <div id="vinylDiscCarrier" class="vinyl-disc-carrier">
+                <canvas id="vinylCanvas"></canvas>
+                <div id="grooveSeekRing" class="groove-seek-ring"></div>
+                <div id="vinylCenterLabel" class="vinyl-center-label">
+                  <img id="vinylCenterArt" src="assets/covers/rain-vinyl.svg" alt="Ảnh bìa đĩa than" />
+                </div>
+                <div class="vinyl-spindle-pin"></div>
+              </div>
+            </div>
+
+            <div id="tonearmDragTooltip" class="tonearm-drag-tooltip">Thả để phát nhạc</div>
+
+            <svg id="tonearmSvg" class="tonearm-svg-layer" viewBox="0 0 760 680">
+              <defs>
+                <linearGradient id="whiteArmTube" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#e5e7eb" />
+                  <stop offset="45%" stop-color="#ffffff" />
+                  <stop offset="100%" stop-color="#d1d5db" />
+                </linearGradient>
+                <filter id="softArmShadow" x="-35%" y="-25%" width="170%" height="170%">
+                  <feGaussianBlur in="SourceAlpha" stdDeviation="5.5" />
+                </filter>
+              </defs>
+
+              <g id="tonearmShadowGroup" filter="url(#softArmShadow)" opacity="0.28" aria-hidden="true">
+                <circle cx="355" cy="85" r="14" fill="#000" />
+                <path
+                  d="M 355 85 C 344 150, 325 206, 333 256 Q 338 284, 353 314"
+                  fill="none"
+                  stroke="#000"
+                  stroke-width="8"
+                  stroke-linecap="round"
+                />
+                <g transform="translate(355, 320) rotate(-25)">
+                  <rect x="-6.5" y="-26" width="13" height="28" rx="2.5" fill="#000" />
+                </g>
+              </g>
+
+              <g id="tonearmInteractiveGroup" role="slider" aria-label="Cần kim đĩa than tương tác">
+                <path
+                  d="M 355 75 C 344 150, 325 206, 333 256 Q 338 284, 355 324"
+                  fill="none"
+                  stroke="transparent"
+                  stroke-width="54"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M 355 85 C 344 150, 325 206, 333 256 Q 338 284, 351 308"
+                  fill="none"
+                  stroke="url(#whiteArmTube)"
+                  stroke-width="6.8"
+                  stroke-linecap="round"
+                />
+                <circle cx="355" cy="85" r="14.5" fill="rgba(255,255,255,0.22)" />
+                <circle cx="355" cy="85" r="11" fill="#ffffff" />
+                <circle cx="355" cy="85" r="4" fill="#e2e8f0" />
+
+                <g transform="translate(355, 320) rotate(-24)">
+                  <rect x="-4" y="-31" width="8" height="8" rx="1.5" fill="#e5e7eb" />
+                  <rect x="-6.8" y="-24" width="13.6" height="25" rx="2.2" fill="#ffffff" />
+                  <path d="M 6.8 -16 L 13 -19" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" />
+                </g>
+
+                <circle id="stylusContactDot" cx="355" cy="320" r="6.5" fill="rgba(255, 255, 255, 0.45)" opacity="0" />
+              </g>
+            </svg>
+
+            <div class="deck-brand-plate">
+              <span class="strobe-pilot-lamp"></span>
+              <span class="deck-engraving">VINYL • 33⅓ RPM</span>
+            </div>
+
+            <div class="deck-rpm-switch" role="group" aria-label="Tốc độ xoay đĩa than">
+              <button type="button" class="rpm-btn is-active" data-rpm="33" title="Tốc độ 33⅓ vòng/phút">33⅓</button>
+              <button type="button" class="rpm-btn" data-rpm="45" title="Tốc độ 45 vòng/phút">45</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT AREA: Song Credits + Queue / Lyrics / Personal YouTube Music Hub -->
+      <aside id="playlistColumn" class="playlist-glass-column" aria-label="Danh sách bài hát và thư viện YouTube Music">
+        <div id="sheetCloseHandle" class="sheet-drag-handle" title="Đóng bảng danh sách">
+          <div class="sheet-drag-pill"></div>
+        </div>
+
+        <div class="right-hero-credits">
+          <div id="heroCreditsTitle" class="credits-song-title">Mưa Trên Đĩa Than – Saigon Lo-Fi Collective</div>
+          <div class="credits-sub-meta">
+            <span id="heroCreditsArtist">Sáng tác: Hoàng Minh</span>
+            <span id="heroCreditsAlbum">Album: Analog Rain 33⅓</span>
+          </div>
+        </div>
+
+        <div class="playlist-header">
+          <div class="tabs-and-tools-row">
+            <div class="playlist-tabs" role="tablist">
+              <button class="tab-btn is-active" type="button" data-tab="queue">Danh sách phát</button>
+              <button class="tab-btn" type="button" data-tab="youtube">YouTube Music</button>
+              <button class="tab-btn" type="button" data-tab="lyrics">Lời bài hát</button>
+              <button class="tab-btn" type="button" data-tab="favorites">Yêu thích</button>
+              <button class="tab-btn" type="button" data-tab="history">Lịch sử</button>
+            </div>
+
+            <div class="playlist-actions-mini">
+              <a
+                id="openInYtMusicBtn"
+                class="mini-btn"
+                href="https://music.youtube.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                style="display: none;"
+                title="Mở trực tiếp bài hát này trong YouTube Music"
+              >
+                <span>YT Music ↗</span>
+              </a>
+              <button id="quickUploadLocalBtn" class="mini-btn" type="button" title="Tải tệp nhạc từ máy (MP3, M4A, WAV, FLAC)">
+                <span>+ Tệp máy</span>
+              </button>
+            </div>
+          </div>
+
+          <form id="searchForm" class="search-box-wrap">
+            <div class="search-input-shell">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                id="searchInput"
+                class="search-input"
+                type="text"
+                placeholder="Gõ tên bài hát, ca sĩ để tìm ngay trên YouTube Music…"
+                autocomplete="off"
+              />
+              <button id="searchClearBtn" class="search-clear-btn" type="button" aria-label="Xóa tìm kiếm">✕</button>
+            </div>
+            <button id="searchActionBtn" class="search-submit-btn" type="submit">Tìm nhạc</button>
+          </form>
+        </div>
+
+        <!-- Personal YouTube Music Sub-Navigation (Liked Songs | My Playlists | Artists | Search) -->
+        <div id="ytmLibraryToolbar" class="ytm-library-toolbar">
+          <div class="ytm-subpills">
+            <button type="button" class="ytm-subpill-btn is-active" data-ytsub="liked">👍 Nhạc Đã Thích</button>
+            <button type="button" class="ytm-subpill-btn" data-ytsub="playlists">📀 Playlist Của Tôi</button>
+            <button type="button" class="ytm-subpill-btn" data-ytsub="artists">🎤 Nghệ Sĩ</button>
+            <button type="button" class="ytm-subpill-btn" data-ytsub="search">🔍 Kết quả Tìm kiếm</button>
+          </div>
+          <button id="ytmPlayAllBtn" type="button" class="ytm-play-all-btn" title="Đưa toàn bộ danh sách đang mở vào mâm đĩa than và phát ngay">
+            ▶ Phát tất cả
+          </button>
+        </div>
+
+        <!-- Scrollable Track List / Personal Library / Lyrics Container -->
+        <div id="trackListContainer" class="track-list-scroll"></div>
+
+        <!-- Official Mandatory Visible YouTube Embedded Player Dock -->
+        <div id="youtubeOfficialDock" class="youtube-official-dock">
+          <div class="yt-dock-header">
+            <span class="yt-dock-label">
+              <span class="yt-red-badge"></span>
+              Trình phát YouTube Music chính thức
+            </span>
+            <div class="yt-dock-actions">
+              <a
+                id="dockOpenYtMusicLink"
+                class="yt-open-external-link"
+                href="https://music.youtube.com"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Mở trên YouTube Music ↗
+              </a>
+            </div>
+          </div>
+          <div class="yt-iframe-frame">
+            <div id="youtubePlayerMount"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Bottom Glowing Aurora Wave + Sleek Full-Width Player Bar -->
+    <footer class="bottom-player-dock">
+      <canvas id="auroraWaveCanvas" aria-hidden="true"></canvas>
+
+      <div class="bottom-edge-seek-wrap">
+        <input
+          id="seekSlider"
+          class="seek-slider"
+          type="range"
+          min="0"
+          max="1000"
+          value="0"
+          aria-label="Thanh tiến trình bài hát"
+        />
+      </div>
+
+      <div class="bottom-bar-inner">
+        <div class="bottom-track-left">
+          <img id="bottomMiniCover" class="bottom-mini-cover" src="assets/covers/rain-vinyl.svg" alt="" />
+          <div class="bottom-track-texts">
+            <div id="nowPlayingTitle" class="now-playing-title">Mưa Trên Đĩa Than</div>
+            <span id="nowPlayingArtist" class="now-playing-artist">Saigon Lo-Fi Collective</span>
+          </div>
+          <button id="favCurrentBtn" class="icon-btn" type="button" title="Đánh dấu bài hát yêu thích">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="transport-center">
+          <button id="prevBtn" class="icon-btn" type="button" title="Bài trước">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"></path>
+            </svg>
+          </button>
+
+          <button id="playPauseBtn" class="play-toggle-btn" type="button" aria-label="Phát hoặc Tạm dừng" title="Phát / Tạm dừng (Phím Space)">
+            <svg id="playIconSvg" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5.14v14l11-7-11-7z"></path>
+            </svg>
+            <svg id="pauseIconSvg" viewBox="0 0 24 24" fill="currentColor" style="display: none;">
+              <path d="M6 5h3.6v14H6zm8.4 0H18v14h-3.6z"></path>
+            </svg>
+          </button>
+
+          <button id="nextBtn" class="icon-btn" type="button" title="Bài tiếp theo">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="bottom-controls-right">
+          <span class="time-combined-readout">
+            <span id="timeCurrent">0:00</span> / <span id="timeTotal">0:29</span>
+          </span>
+
+          <button id="shuffleBtn" class="icon-btn" type="button" title="Phát ngẫu nhiên">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+          </button>
+
+          <button id="repeatBtn" class="icon-btn is-active" type="button" title="Chế độ lặp">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <line x1="4" y1="7" x2="18" y2="7"></line>
+              <line x1="4" y1="12" x2="14" y2="12"></line>
+              <line x1="4" y1="17" x2="18" y2="17"></line>
+              <polyline points="16 14 19 17 16 20"></polyline>
+            </svg>
+            <span id="repeatOneBadge" class="repeat-one-badge" style="display: none;">1</span>
+          </button>
+
+          <div class="volume-control-group">
+            <button id="muteBtn" class="icon-btn" type="button" title="Âm lượng / Tắt tiếng">
+              <svg id="volIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              </svg>
+              <svg id="volIconMuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="display: none;">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <line x1="22" y1="9" x2="16" y2="15"></line>
+                <line x1="16" y1="9" x2="22" y2="15"></line>
+              </svg>
+            </button>
+            <input
+              id="volumeSlider"
+              class="volume-slider"
+              type="range"
+              min="0"
+              max="100"
+              value="82"
+              aria-label="Điều chỉnh âm lượng"
+            />
+          </div>
+
+          <button id="mobileSheetToggleBtn" class="icon-btn queue-badge-btn" type="button" title="Danh sách phát">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <line x1="8" y1="6" x2="20" y2="6"></line>
+              <line x1="8" y1="12" x2="20" y2="12"></line>
+              <line x1="8" y1="18" x2="20" y2="18"></line>
+              <circle cx="4" cy="6" r="1" fill="currentColor"></circle>
+              <circle cx="4" cy="12" r="1" fill="currentColor"></circle>
+              <circle cx="4" cy="18" r="1" fill="currentColor"></circle>
+            </svg>
+            <span id="queueCountBadge" class="queue-count-pill">7</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Hidden File Inputs -->
+  <input id="localAudioInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.flac,.aac,.ogg" multiple hidden />
+  <input id="customWallpaperInput" type="file" accept="image/*" hidden />
+
+  <!-- ====================================================================
+       Modal: YouTube Music Account Login, Themes & Dynamic Background
+       ==================================================================== -->
+  <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-labelledby="settingsModalTitle">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle" class="modal-title">Tài khoản YouTube Music & Tùy chỉnh VINYL</h2>
+        <button id="closeSettingsBtn" class="modal-close-btn" type="button" aria-label="Đóng">✕</button>
+      </div>
+
+      <nav class="modal-nav-tabs">
+        <button type="button" class="modal-tab-btn is-active" data-pane="pane-youtube">Đăng nhập YouTube Music</button>
+        <button type="button" class="modal-tab-btn" data-pane="pane-turntable">Máy phát & Đĩa than</button>
+        <button type="button" class="modal-tab-btn" data-pane="pane-background">Hình nền động (5 chế độ)</button>
+      </nav>
+
+      <div class="modal-body">
+        <!-- PANE 1: Official YouTube Music Account Login & Auto Library Sync -->
+        <div id="pane-youtube" class="settings-pane is-active">
+          <!-- Warning if opened from file:// instead of http://localhost:3456 -->
+          <div id="fileProtocolWarning" class="file-protocol-warning">
+            <div>
+              <strong>Lưu ý bảo mật từ Google:</strong> Đăng nhập Google OAuth yêu cầu mở ứng dụng qua địa chỉ máy chủ cục bộ <code>http://localhost:3456</code> thay vì mở trực tiếp tệp <code>file://</code>.
+            </div>
+            <div>
+              <a class="primary-action-btn" href="http://localhost:3456" style="text-decoration: none; display: inline-block;">
+                Chuyển ngay sang http://localhost:3456 để Đăng nhập ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- Connected Account Profile Banner -->
+          <div id="connectedAccountBanner" class="connected-account-banner">
+            <div class="connected-user-left">
+              <img id="modalUserPic" class="connected-user-pic" src="assets/icons/icon-192.png" alt="" />
+              <div>
+                <div id="modalUserName" class="toggle-title">Đã kết nối YouTube Music</div>
+                <div id="modalUserEmail" class="toggle-desc">Nhạc đã thích, Playlist & Tìm kiếm đã sẵn sàng</div>
+              </div>
+            </div>
+            <div class="field-row">
+              <button id="resyncLibraryBtn" class="secondary-action-btn" type="button">↻ Đồng bộ lại</button>
+              <button id="signOutGoogleBtn" class="secondary-action-btn" type="button">Đăng xuất</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="googleClientIdInput">
+              Đăng nhập Tài khoản Google / YouTube Music (Nghe ngay Nhạc đã thích, Playlist & Tìm kiếm không cần gửi link)
+            </label>
+            <div class="field-row">
+              <input
+                id="googleClientIdInput"
+                class="text-field"
+                type="text"
+                placeholder="Dán mã OAuth Client ID (xxxx.apps.googleusercontent.com) — chỉ cần nhập 1 lần đầu"
+              />
+              <button id="googleSignInBtn" class="primary-action-btn" type="button">
+                Đăng nhập Google
+              </button>
+            </div>
+          </div>
+
+          <!-- 3-Step 60-Second Guided Setup -->
+          <div class="oauth-steps-box">
+            <div class="toggle-title">Hướng dẫn lấy mã đăng nhập Google cá nhân (Miễn phí, chỉ làm 1 lần trong 60 giây):</div>
+            <div class="oauth-step-item">
+              <span class="step-badge">1</span>
+              <div>
+                Mở <a class="ext-step-link" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3 trên Google Cloud</a> và bấm <strong>Enable (Bật)</strong>.
+              </div>
+            </div>
+            <div class="oauth-step-item">
+              <span class="step-badge">2</span>
+              <div>
+                Vào mục <a class="ext-step-link" href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credentials (Thông tin xác thực)</a> → <strong>Create Credentials → OAuth client ID</strong> (chọn loại <strong>Web application</strong>). Tại mục <em>Authorized JavaScript origins</em>, bấm dán địa chỉ này:
+                <button id="copyOriginCodeBtn" type="button" class="inline-code-copy" title="Nhấn để sao chép">
+                  <span id="currentOriginText">http://localhost:3456</span> 📋
+                </button>
+                (Nếu ứng dụng ở chế độ Testing, thêm Gmail của bạn vào mục <em>OAuth consent screen → Test users</em>).
+              </div>
+            </div>
+            <div class="oauth-step-item">
+              <span class="step-badge">3</span>
+              <div>
+                Sao chép mã <code>...apps.googleusercontent.com</code> dán vào ô phía trên rồi nhấn <strong>Đăng nhập Google</strong>. Toàn bộ <strong>Bài hát đã thích, Playlist cá nhân, Nghệ sĩ theo dõi & Tìm kiếm trực tiếp</strong> sẽ tự động hiện ngay trên máy phát đĩa than!
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="ytApiKeyInput">Hoặc chỉ dùng Khóa YouTube Data API v3 để Tìm kiếm nhanh mọi bài hát</label>
+            <div class="field-row">
+              <input
+                id="ytApiKeyInput"
+                class="text-field"
+                type="password"
+                placeholder="AIzaSy... (Nhập nếu chỉ muốn tìm bài hát trực tiếp mà chưa cần đăng nhập)"
+              />
+              <button id="saveApiKeyBtn" class="secondary-action-btn" type="button">Lưu khóa</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="modalYtUrlInput">Tùy chọn phụ: Nhập link bài hát / Playlist hoặc Tải nhạc từ máy</label>
+            <div class="field-row">
+              <input
+                id="modalYtUrlInput"
+                class="text-field"
+                type="url"
+                placeholder="https://music.youtube.com/watch?v=... (tùy chọn)"
+              />
+              <button id="modalImportYtBtn" class="secondary-action-btn" type="button">Phát link</button>
+              <button id="modalUploadAudioBtn" class="secondary-action-btn" type="button">+ Tệp máy</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANE 2: Turntable Themes -->
+        <div id="pane-turntable" class="settings-pane">
+          <div>
+            <div class="setting-section-title">Chủ đề máy phát đĩa than</div>
+            <div id="themeCardsGrid" class="theme-cards-grid">
+              <button type="button" class="theme-option-card is-selected" data-theme="floating-minimal" data-mat="frosted-glass">
+                <span class="theme-swatch" style="background: linear-gradient(135deg, #0f766e, #2b3238);"></span>
+                <div>
+                  <div class="theme-card-label">Không viền (Chuẩn ảnh mẫu)</div>
+                  <div class="theme-card-desc">Đĩa than nổi tối giản & cần trắng</div>
+                </div>
+              </button>
+              <button type="button" class="theme-option-card" data-theme="classic-wood" data-mat="wood">
+                <span class="theme-swatch swatch-classic-wood"></span>
+                <div>
+                  <div class="theme-card-label">Gỗ cổ điển</div>
+                  <div class="theme-card-desc">Classic Wood • Óc chó & Vàng</div>
+                </div>
+              </button>
+              <button type="button" class="theme-option-card" data-theme="midnight-black" data-mat="brushed-metal">
+                <span class="theme-swatch swatch-midnight-black"></span>
+                <div>
+                  <div class="theme-card-label">Đen huyền</div>
+                  <div class="theme-card-desc">Midnight Black • Nhôm đen mờ</div>
+                </div>
+              </button>
+              <button type="button" class="theme-option-card" data-theme="japanese-minimal" data-mat="wood">
+                <span class="theme-swatch swatch-japanese-minimal"></span>
+                <div>
+                  <div class="theme-card-label">Tối giản Nhật Bản</div>
+                  <div class="theme-card-desc">Japanese Minimalism • Gỗ sáng</div>
+                </div>
+              </button>
+              <button type="button" class="theme-option-card" data-theme="retro-cream" data-mat="wood">
+                <span class="theme-swatch swatch-retro-cream"></span>
+                <div>
+                  <div class="theme-card-label">Kem cổ điển</div>
+                  <div class="theme-card-desc">Retro Cream • Thập niên 60</div>
+                </div>
+              </button>
+              <button type="button" class="theme-option-card" data-theme="transparent-glass" data-mat="frosted-glass">
+                <span class="theme-swatch swatch-transparent-glass"></span>
+                <div>
+                  <div class="theme-card-label">Kính trong suốt</div>
+                  <div class="theme-card-desc">Transparent Glass • Lộ dây curoa</div>
+                </div>
+              </button>
+              <button type="button" class="theme-option-card" data-theme="modern-silver" data-mat="brushed-metal">
+                <span class="theme-swatch swatch-modern-silver"></span>
+                <div>
+                  <div class="theme-card-label">Kim loại bạc hiện đại</div>
+                  <div class="theme-card-desc">Modern Silver • Nhôm phay xước</div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="setting-section-title">Màu sắc đĩa Vinyl</div>
+            <div id="vinylColorGrid" class="vinyl-color-row">
+              <button type="button" class="vinyl-color-chip is-selected" data-vcolor="obsidian">
+                <span class="color-dot" style="background: #141414;"></span> Đen tuyền cổ điển
+              </button>
+              <button type="button" class="vinyl-color-chip" data-vcolor="ruby">
+                <span class="color-dot" style="background: #881337;"></span> Đỏ Ruby
+              </button>
+              <button type="button" class="vinyl-color-chip" data-vcolor="amber">
+                <span class="color-dot" style="background: #b45309;"></span> Vàng Hổ phách
+              </button>
+              <button type="button" class="vinyl-color-chip" data-vcolor="ocean">
+                <span class="color-dot" style="background: #0369a1;"></span> Xanh Đại dương
+              </button>
+              <button type="button" class="vinyl-color-chip" data-vcolor="emerald">
+                <span class="color-dot" style="background: #047857;"></span> Xanh Ngọc lục bảo
+              </button>
+              <button type="button" class="vinyl-color-chip" data-vcolor="pearl">
+                <span class="color-dot" style="background: #78716c;"></span> Xám Ngọc trai
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="setting-section-title">Tốc độ hiệu ứng xoay</div>
+            <div class="vinyl-color-row">
+              <button type="button" class="vinyl-color-chip rpm-setting-chip is-selected" data-rpm="33">33⅓ RPM (Chuẩn LP)</button>
+              <button type="button" class="vinyl-color-chip rpm-setting-chip" data-rpm="45">45 RPM (Đĩa đơn)</button>
+              <button type="button" class="vinyl-color-chip rpm-setting-chip" data-rpm="slow">Chậm thư giãn</button>
+              <button type="button" class="vinyl-color-chip rpm-setting-chip" data-rpm="fast">Nhanh năng động</button>
+            </div>
+          </div>
+
+          <div class="control-slider-row">
+            <div class="control-slider-header">
+              <span>Âm thanh lạo xạo đĩa than Analog (Vinyl Warmth)</span>
+              <span id="crackleValLabel" class="control-slider-val">4%</span>
+            </div>
+            <input id="crackleSlider" class="settings-range" type="range" min="0" max="35" value="4" />
+          </div>
+
+          <div class="toggle-switch-row">
+            <div class="toggle-label-group">
+              <span class="toggle-title">Ảnh bìa màn hình khóa hình đĩa than</span>
+              <span class="toggle-desc">Hiển thị đĩa than xoay quanh ảnh bìa trên Control Center & Màn hình khóa</span>
+            </div>
+            <input id="lockVinylArtToggle" class="switch-input" type="checkbox" checked />
+          </div>
+
+          <div class="toggle-switch-row">
+            <div class="toggle-label-group">
+              <span class="toggle-title">Giữ màn hình luôn sáng khi thưởng thức</span>
+              <span class="toggle-desc">Màn hình không tự tắt khi đang xem đĩa than quay</span>
+            </div>
+            <input id="keepAwakeToggle" class="switch-input" type="checkbox" />
+          </div>
+        </div>
+
+        <!-- PANE 3: Dynamic Album Background -->
+        <div id="pane-background" class="settings-pane">
+          <div>
+            <div class="setting-section-title">Chế độ hiển thị hình nền (5 chế độ)</div>
+            <div id="bgModeGrid" class="bg-mode-grid">
+              <button type="button" class="mode-chip-btn" data-bgmode="original">
+                Ảnh bìa nguyên bản
+                <span>Hiển thị rõ nét ảnh bìa gốc</span>
+              </button>
+              <button type="button" class="mode-chip-btn is-selected" data-bgmode="blurred">
+                Ảnh bìa làm mờ
+                <span>Mờ nghệ thuật như ảnh mẫu</span>
+              </button>
+              <button type="button" class="mode-chip-btn" data-bgmode="gradient">
+                Chuyển màu động
+                <span>Dải màu trích xuất từ album</span>
+              </button>
+              <button type="button" class="mode-chip-btn" data-bgmode="cinematic">
+                Chế độ Điện ảnh
+                <span>Ánh sáng & chuyển động chậm</span>
+              </button>
+              <button type="button" class="mode-chip-btn" data-bgmode="custom">
+                Ảnh nền cá nhân
+                <span>Tải ảnh riêng từ thiết bị</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <button id="uploadWallpaperBtn" class="secondary-action-btn" type="button">
+              Tải ảnh nền cá nhân từ máy…
+            </button>
+          </div>
+
+          <div class="control-slider-row">
+            <div class="control-slider-header">
+              <span>Độ mờ ảnh nền (Gaussian Blur)</span>
+              <span id="bgBlurVal" class="control-slider-val">44px</span>
+            </div>
+            <input id="bgBlurSlider" class="settings-range" type="range" min="0" max="70" value="44" />
+          </div>
+
+          <div class="control-slider-row">
+            <div class="control-slider-header">
+              <span>Độ sáng ảnh nền</span>
+              <span id="bgBrightnessVal" class="control-slider-val">58%</span>
+            </div>
+            <input id="bgBrightnessSlider" class="settings-range" type="range" min="20" max="95" value="58" />
+          </div>
+
+          <div class="control-slider-row">
+            <div class="control-slider-header">
+              <span>Độ đặc thân máy phát (khi bật khung đế)</span>
+              <span id="deckOpacityVal" class="control-slider-val">95%</span>
+            </div>
+            <input id="deckOpacitySlider" class="settings-range" type="range" min="40" max="100" value="95" />
+          </div>
+
+          <div class="control-slider-row">
+            <div class="control-slider-header">
+              <span>Cường độ ánh sáng Ambient Light</span>
+              <span id="ambientIntensityVal" class="control-slider-val">82%</span>
+            </div>
+            <input id="ambientIntensitySlider" class="settings-range" type="range" min="0" max="100" value="82" />
+          </div>
+
+          <div class="control-slider-row">
+            <div class="control-slider-header">
+              <span>Tốc độ chuyển cảnh Crossfade khi đổi bài</span>
+              <span id="crossfadeVal" class="control-slider-val">1.0 giây</span>
+            </div>
+            <input id="crossfadeSlider" class="settings-range" type="range" min="4" max="20" value="10" />
+          </div>
+
+          <div class="toggle-switch-row">
+            <div class="toggle-label-group">
+              <span class="toggle-title">Hiệu ứng chuyển động & chiều sâu Parallax</span>
+              <span class="toggle-desc">Phản hồi nhẹ khi di chuyển chuột hoặc nghiêng điện thoại</span>
+            </div>
+            <input id="motionToggle" class="switch-input" type="checkbox" checked />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
